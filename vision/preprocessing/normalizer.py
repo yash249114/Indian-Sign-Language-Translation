@@ -50,17 +50,20 @@ class LandmarkNormalizer:
         return normalized.flatten()
 
     @staticmethod
-    def extract_and_normalize_mediapipe_landmarks(hand_landmarks):
+    def extract_and_normalize_mediapipe_landmarks(hand_landmarks, aspect_ratio=1.0):
         """
         Extracts coordinates from a MediaPipe NormalizedLandmarkList protobuf and normalizes them.
 
         Args:
             hand_landmarks: mediapipe hand_landmarks object with .landmark list
 
+            aspect_ratio: frame width / height. MediaPipe scales x (and z) by width and
+                y by height; the classifier was trained on square images.
+
         Returns:
             np.ndarray: 1D array of shape (63,)
         """
         raw_coords = []
         for lm in hand_landmarks.landmark:
-            raw_coords.append([lm.x, lm.y, lm.z])
+            raw_coords.append([lm.x * aspect_ratio, lm.y, lm.z * aspect_ratio])
         return LandmarkNormalizer.normalize_landmarks(raw_coords)

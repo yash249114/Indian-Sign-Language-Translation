@@ -142,7 +142,7 @@ class GeminiTranslationEngine:
         self,
         api_key: Optional[str] = None,
         model_name: Optional[str] = None,
-        timeout: float = 6.0
+        timeout: float = 12.0
     ):
         self.api_key = api_key if api_key is not None else os.environ.get("GEMINI_API_KEY", "")
         self.model_name = model_name or os.environ.get("GEMINI_TRANSLATION_MODEL", "gemini-3.5-flash-lite")
@@ -168,6 +168,21 @@ class GeminiTranslationEngine:
         return info["name"]
 
     def translate(
+        self,
+        text: str,
+        source_language: str = "en",
+        target_language: str = "te"
+    ) -> Dict[str, Any]:
+        """Translates text, using the offline lexicon when the Gemini request fails."""
+        result = self._translate(text, source_language, target_language)
+        if result["status"] in ("timeout", "exception", "error", "rate_limited"):
+            tgt = result["target_language"]
+            fallback = OFFLINE_LEXICON.get(text.strip().upper(), {}).get(tgt)
+            if fallback:
+                result.update(translated_text=fallback, model="offline_lexicon_fallback", status="offline_fallback")
+        return result
+
+    def _translate(
         self,
         text: str,
         source_language: str = "en",

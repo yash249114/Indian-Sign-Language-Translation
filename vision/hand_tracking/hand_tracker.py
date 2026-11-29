@@ -70,7 +70,7 @@ class HandTracker:
             min(h, int(max(ys)) + padding)
         ]
 
-        normalized_features = self.normalizer.extract_and_normalize_mediapipe_landmarks(hand_lms)
+        normalized_features = self.normalizer.extract_and_normalize_mediapipe_landmarks(hand_lms, aspect_ratio=w / h)
         raw_lms = [(lm.x, lm.y, lm.z) for lm in hand_lms.landmark]
 
         return {

@@ -92,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const FRAME_RATE = 15; // FPS target for WebSocket streaming
     const canvasCtx = streamCanvas.getContext("2d");
     let lastAudioUrl = null;
+    let frameSentAt = 0; // 0 = no frame awaiting a reply
 
     // Dataset Recording State
     const CLIP_FRAMES = 30;
@@ -191,6 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
+            if (data.type === "frame_result" || data.type === "word_frame_result") frameSentAt = 0;
             handleServerMessage(data);
         };
     }
@@ -522,6 +524,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         frameSendInterval = setInterval(() => {
             if (!isStreaming || !ws || ws.readyState !== WebSocket.OPEN) return;
+            // One frame in flight, so a slow server never builds a backlog (2s safety timeout)
+            if (frameSentAt && Date.now() - frameSentAt < 2000) return;
+            frameSentAt = Date.now();
 
             canvasCtx.drawImage(webcam, 0, 0, streamCanvas.width, streamCanvas.height);
             const imageBase64 = streamCanvas.toDataURL("image/jpeg", 0.7);

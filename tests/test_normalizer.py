@@ -52,3 +52,13 @@ def test_zero_division_safety():
     assert normalized.shape == (63,)
     assert not np.isnan(normalized).any()
     assert not np.isinf(normalized).any()
+
+
+def test_aspect_ratio_correction_matches_square_frame():
+    """The same hand in a 4:3 frame must give the same features as in a square frame."""
+    from types import SimpleNamespace as NS
+    pts = np.random.RandomState(0).rand(21, 3)
+    square = NS(landmark=[NS(x=x, y=y, z=z) for x, y, z in pts])
+    wide = NS(landmark=[NS(x=x * 0.75, y=y, z=z * 0.75) for x, y, z in pts])
+    f = LandmarkNormalizer.extract_and_normalize_mediapipe_landmarks
+    np.testing.assert_allclose(f(square), f(wide, aspect_ratio=4 / 3), atol=1e-5)

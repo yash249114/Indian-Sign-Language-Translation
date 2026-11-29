@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+venv
+.venv
+archive*
+final_report
+evidence_out
+.pytest_cache
+**/__pycache__
+tts/cache/*.wav
+data/word_dataset/clips

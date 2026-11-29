@@ -5,6 +5,8 @@ with zero paid APIs, subscription dependencies, or cloud inference.
 """
 
 import os
+import shutil
+import subprocess
 import sys
 import uuid
 from abc import ABC, abstractmethod
@@ -65,14 +67,21 @@ class LocalOfflineTTSEngine(TTSEngine):
             except Exception:
                 pass
 
-            import pyttsx3
-            engine = pyttsx3.init()
-            engine.setProperty("rate", 150)
-            engine.setProperty("volume", 1.0)
-            
-            # Save audio to file for web streaming
-            engine.save_to_file(text, output_filepath)
-            engine.runAndWait()
+            espeak = shutil.which("espeak-ng") if os.name != "nt" else None
+            if espeak:
+                # pyttsx3's Linux driver cannot reliably write files, so call espeak-ng directly.
+                voice = language if language.isalpha() else "en"
+                subprocess.run([espeak, "-v", voice, "-s", "150", "-w", output_filepath, "--stdin"],
+                               input=text.encode("utf-8"), check=True, timeout=30, capture_output=True)
+            else:
+                import pyttsx3
+                engine = pyttsx3.init()
+                engine.setProperty("rate", 150)
+                engine.setProperty("volume", 1.0)
+
+                # Save audio to file for web streaming
+                engine.save_to_file(text, output_filepath)
+                engine.runAndWait()
 
             # A header-only WAV means no installed voice could render the text
             # (e.g. Telugu text with English-only system voices). Report it instead
