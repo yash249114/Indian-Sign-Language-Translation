@@ -1,3 +1,9 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="Indian Sign Language Translation" width="100%"/>
+
+</div>
+
 # Indian Sign Language Translation, Gloss Recognition & Query-Based Video Search Platform
 
 [![Baseline v1](https://img.shields.io/badge/Release-baseline--v1-blue.svg)](https://github.com/yash249114/Indian-Sign-Language-Translation/releases/tag/baseline-v1)
@@ -64,6 +70,19 @@ Gemini 3.5 Flash Lite Translation        Offline Rule-Based Lexicon             
 ```
 
 ---
+
+## 🎬 Pipeline at a glance
+
+```mermaid
+flowchart LR
+    C[Webcam 30 FPS] --> M[MediaPipe Hands<br/>21 3D landmarks]
+    M --> N[63D wrist-centric<br/>normalization]
+    N --> K[Static MLP<br/>35 classes, 99.36%]
+    K --> S[Stabilizer + commit-once FSM]
+    S --> B[Text buffer]
+    B --> T[Gemini translation<br/>Telugu, Hindi, Tamil, Kannada, Marathi]
+    B --> V[pyttsx3 offline speech]
+```
 
 ## ✨ Verified Features
 
